@@ -48,7 +48,9 @@ AI 키가 없으면 분석 버튼이 설정 안내 오류를 표시하며, 가�
 ## 웹 배포
 
 `npm run build` 결과물 `dist/`를 HTTPS 정적 호스팅에 올립니다(Vercel, Netlify, GitHub Pages 등).
-GitHub Pages는 `.github/workflows/deploy-pages.yml`(수동 실행)을 사용합니다.
+GitHub Pages는 `main` 푸시 시 `.github/workflows/deploy-pages.yml`이 `gh-pages` 브랜치에 자동 배포합니다.
+
+배포 주소: https://bangdw-hash.github.io/vocabulary-claude-code-implementation/
 
 ## 휴대폰 설치
 

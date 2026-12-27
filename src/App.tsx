@@ -1,5 +1,6 @@
 import type { Session } from "@supabase/supabase-js";
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { Install } from "./components/Install";
 import { Pair } from "./components/Pair";
 import { Card, configured, deleteCard, listCards, sentenceOf, supabase } from "./lib/data";
 import { download, toCsv } from "./lib/export";
@@ -57,6 +58,7 @@ function Login() {
   return (
     <main>
       <h1>문맥 단어장</h1>
+      <Install />
       <form onSubmit={submit}>
         <label>이메일<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>비밀번호<input type="password" autoComplete={signup ? "new-password" : "current-password"} minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
@@ -142,16 +144,12 @@ function Detail({ card, cards, reload }: { card: Card; cards: Card[]; reload: ()
   );
 }
 
-type InstallEvent = Event & { prompt: () => Promise<void> };
-let installEvent: InstallEvent | null = null;
-addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e as InstallEvent; });
-
 function Settings({ cards, email }: { cards: Card[]; email: string }) {
   const stamp = new Date().toISOString().slice(0, 10);
   return (
     <section>
       <h2>휴대폰에 설치</h2>
-      {installEvent && <button className="primary" onClick={() => installEvent?.prompt()}>앱 설치</button>}
+      <Install />
       <ul>
         <li>Android(Chrome): 메뉴(⋮)에서 '앱 설치' 또는 '홈 화면에 추가'를 누릅니다. 설치 후에는 공유 메뉴에서 '문맥 단어장'을 선택해 문장을 보낼 수 있습니다.</li>
         <li>iPhone·iPad(Safari): 공유 버튼에서 '홈 화면에 추가'를 누릅니다. iOS는 공유 메뉴로 받기를 지원하지 않으므로 복사하여 붙여 넣습니다.</li>
@@ -236,6 +234,7 @@ export default function App() {
         <a href="#/review" aria-current={route.page === "review" ? "page" : undefined}>복습</a>
         <a href="#/settings" aria-current={route.page === "settings" ? "page" : undefined}>설정</a>
       </nav>
+      {route.page === "" && <Install />}
       {error && <div className="notice error">{error} <button onClick={reload}>다시 시도</button></div>}
       {!cards ? <p>불러오는 중…</p>
         : route.page === "new" ? <Editor key="new" prefill={takeShare()} cards={cards} onSaved={saved} onCancel={cancel} onOpen={(id) => go("card/" + id)} />
