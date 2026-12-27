@@ -48,17 +48,30 @@ function Login() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setMessage("");
-    const { data, error } = signup
-      ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } })
+    const redirectTo = location.origin + location.pathname;
+    let { data, error } = signup
+      ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } })
       : await supabase.auth.signInWithPassword({ email, password });
-    if (error) setMessage(error.message);
+    // 이미 가입된 계정이면 같은 비밀번호로 바로 로그인한다.
+    if (signup && error?.message === "User already registered") {
+      setSignup(false);
+      ({ data, error } = await supabase.auth.signInWithPassword({ email, password }));
+    }
+    if (error) setMessage(error.message === "Invalid login credentials" ? "이메일 또는 비밀번호가 맞지 않습니다. Google 계정이면 'Google로 로그인'을 눌러 주십시오." : error.message);
     else if (signup && !data.session) setMessage("확인 메일을 보냈습니다. 메일의 링크를 누른 뒤 로그인해 주십시오.");
+  }
+
+  async function google() {
+    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+    if (error) setMessage(error.message);
   }
 
   return (
     <main>
       <h1>문맥 단어장</h1>
       <Install />
+      <button type="button" className="primary big" onClick={google}>Google로 로그인</button>
+      <p className="muted">또는 이메일로 로그인</p>
       <form onSubmit={submit}>
         <label>이메일<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>비밀번호<input type="password" autoComplete={signup ? "new-password" : "current-password"} minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
