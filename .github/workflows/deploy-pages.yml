@@ -1,4 +1,4 @@
-# main에 푸시하면 자동으로 빌드해 gh-pages 브랜치에 올리고 Pages 빌드를 요청한다.
+# main에 푸시하면 자동으로 빌드해 GitHub Pages에 배포한다. (Settings > Pages > Source: GitHub Actions)
 # 아래 두 값은 브라우저에 포함되는 공개 값이다. service_role 키나 OpenAI 키는 넣지 않는다.
 name: Deploy to GitHub Pages
 on:
@@ -6,14 +6,18 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
   pages: write
+  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,19 +28,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://zbpeyklwpotjyveipzxd.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_DxtNEPtU2KktlcRQnQx9jA_szCPFzMj
-      - name: Publish to gh-pages
-        run: |
-          cd dist
-          touch .nojekyll
-          git init -q -b gh-pages
-          git config user.name github-actions
-          git config user.email github-actions@users.noreply.github.com
-          git add -A
-          git commit -qm "deploy ${GITHUB_SHA}"
-          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
-        env:
-          GH_TOKEN: ${{ github.token }}
-      # GITHUB_TOKEN으로 올린 커밋은 Pages 빌드를 자동 시작하지 않으므로 직접 요청한다.
-      - run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: deploy
+        uses: actions/deploy-pages@v4
