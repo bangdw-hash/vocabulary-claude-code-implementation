@@ -1,0 +1,273 @@
+{
+ "토크": [
+  "torque"
+ ],
+ "조임 토크": [
+  "torque value"
+ ],
+ "조이다": [
+  "tighten"
+ ],
+ "풀다": [
+  "loosen"
+ ],
+ "장탈": [
+  "removal"
+ ],
+ "장착": [
+  "installation"
+ ],
+ "장탈착": [
+  "removal and installation"
+ ],
+ "분해": [
+  "disassembly"
+ ],
+ "조립": [
+  "assembly"
+ ],
+ "점검": [
+  "inspection"
+ ],
+ "육안 점검": [
+  "visual inspection"
+ ],
+ "작동 점검": [
+  "operational check"
+ ],
+ "기능 점검": [
+  "functional check"
+ ],
+ "비행 전 점검": [
+  "preflight inspection"
+ ],
+ "비행 후 점검": [
+  "postflight inspection"
+ ],
+ "정시 점검": [
+  "scheduled inspection"
+ ],
+ "정비": [
+  "maintenance"
+ ],
+ "예방 정비": [
+  "preventive maintenance"
+ ],
+ "계획 정비": [
+  "scheduled maintenance"
+ ],
+ "비계획 정비": [
+  "unscheduled maintenance"
+ ],
+ "정비 교범": [
+  "aircraft maintenance manual (AMM)"
+ ],
+ "부품 도해 목록": [
+  "illustrated parts catalog (IPC)"
+ ],
+ "작업 지시서": [
+  "work order",
+  "job card"
+ ],
+ "감항성": [
+  "airworthiness"
+ ],
+ "감항성 개선 지시": [
+  "airworthiness directive (AD)"
+ ],
+ "정비 회보": [
+  "service bulletin (SB)"
+ ],
+ "정비 이월": [
+  "deferred maintenance"
+ ],
+ "최소 장비 목록": [
+  "minimum equipment list (MEL)"
+ ],
+ "안전 결선": [
+  "safety wire",
+  "lockwire"
+ ],
+ "코터 핀": [
+  "cotter pin"
+ ],
+ "고정 너트": [
+  "self-locking nut"
+ ],
+ "와셔": [
+  "washer"
+ ],
+ "리벳": [
+  "rivet"
+ ],
+ "체결 부품": [
+  "fastener"
+ ],
+ "공구": [
+  "tool"
+ ],
+ "토크 렌치": [
+  "torque wrench"
+ ],
+ "윤활": [
+  "lubrication"
+ ],
+ "윤활유": [
+  "lubricant"
+ ],
+ "작동유": [
+  "hydraulic fluid"
+ ],
+ "연료": [
+  "fuel"
+ ],
+ "누설": [
+  "leak",
+  "leakage"
+ ],
+ "부식": [
+  "corrosion"
+ ],
+ "균열": [
+  "crack"
+ ],
+ "마모": [
+  "wear"
+ ],
+ "긁힘": [
+  "scratch"
+ ],
+ "찍힘": [
+  "nick"
+ ],
+ "눌림": [
+  "dent"
+ ],
+ "변형": [
+  "deformation",
+  "distortion"
+ ],
+ "박리": [
+  "delamination"
+ ],
+ "손상": [
+  "damage"
+ ],
+ "허용 한계": [
+  "limit",
+  "tolerance"
+ ],
+ "결함": [
+  "defect"
+ ],
+ "고장": [
+  "failure",
+  "malfunction"
+ ],
+ "고장 탐구": [
+  "troubleshooting"
+ ],
+ "수리": [
+  "repair"
+ ],
+ "교환": [
+  "replacement"
+ ],
+ "오버홀": [
+  "overhaul"
+ ],
+ "접지": [
+  "grounding",
+  "bonding"
+ ],
+ "배선": [
+  "wiring"
+ ],
+ "회로 차단기": [
+  "circuit breaker"
+ ],
+ "착륙 장치": [
+  "landing gear"
+ ],
+ "착륙장치": [
+  "landing gear"
+ ],
+ "동체": [
+  "fuselage"
+ ],
+ "날개": [
+  "wing"
+ ],
+ "꼬리날개": [
+  "empennage"
+ ],
+ "조종면": [
+  "flight control surface"
+ ],
+ "도움날개": [
+  "aileron"
+ ],
+ "승강타": [
+  "elevator"
+ ],
+ "방향타": [
+  "rudder"
+ ],
+ "플랩": [
+  "flap"
+ ],
+ "엔진": [
+  "engine"
+ ],
+ "터빈": [
+  "turbine"
+ ],
+ "압축기": [
+  "compressor"
+ ],
+ "연소실": [
+  "combustion chamber"
+ ],
+ "배기구": [
+  "exhaust"
+ ],
+ "흡입구": [
+  "air intake",
+  "inlet"
+ ],
+ "이물질 손상": [
+  "foreign object damage (FOD)"
+ ],
+ "견인": [
+  "towing"
+ ],
+ "지상 취급": [
+  "ground handling"
+ ],
+ "고임목": [
+  "wheel chock"
+ ],
+ "항공기 잭 작업": [
+  "jacking"
+ ],
+ "계류": [
+  "mooring",
+  "tie-down"
+ ],
+ "여압": [
+  "pressurization"
+ ],
+ "결빙 방지": [
+  "anti-icing"
+ ],
+ "제빙": [
+  "deicing"
+ ],
+ "정비 기록": [
+  "maintenance record",
+  "logbook entry"
+ ],
+ "항공정비사": [
+  "aircraft maintenance technician (AMT)"
+ ]
+}

@@ -3,7 +3,7 @@
 body { margin:0; background:#f6f7f9; color:var(--ink); font:16px/1.6 system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
 main { max-width:720px; margin:0 auto; padding: max(12px, env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
 nav { display:flex; gap:4px; position:sticky; top:0; background:#f6f7f9; padding:8px 0; z-index:1; }
-nav a { flex:1; text-align:center; padding:10px 4px; border-radius:8px; text-decoration:none; color:var(--ink); }
+nav a { flex:1 1 auto; white-space:nowrap; font-size:.9rem; text-align:center; padding:10px 2px; border-radius:8px; text-decoration:none; color:var(--ink); }
 nav a[aria-current] { background:var(--brand); color:#fff; }
 label { display:block; margin:10px 0; font-size:14px; color:var(--muted); }
 input, textarea, select { width:100%; font:inherit; font-size:16px; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px; }

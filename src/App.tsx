@@ -6,6 +6,7 @@ import { Card, configured, deleteCard, listCards, sentenceOf, supabase } from ".
 import { download, toCsv } from "./lib/export";
 import { localImport } from "./lib/local";
 import { Editor, Prefill } from "./pages/Editor";
+import { Lookup } from "./pages/Lookup";
 import { Review } from "./pages/Review";
 
 /** 휴대폰 공유 메뉴(Web Share Target)로 들어온 값을 로그인 전후에 걸쳐 보관한다. */
@@ -284,6 +285,7 @@ export default function App() {
       <nav>
         <a href="#/" aria-current={route.page === "" ? "page" : undefined}>카드</a>
         <a href="#/new" aria-current={route.page === "new" ? "page" : undefined}>+ 새 카드</a>
+        <a href="#/dict" aria-current={route.page === "dict" ? "page" : undefined}>한→영</a>
         <a href="#/review" aria-current={route.page === "review" ? "page" : undefined}>복습</a>
         <a href="#/settings" aria-current={route.page === "settings" ? "page" : undefined}>설정</a>
       </nav>
@@ -293,6 +295,7 @@ export default function App() {
         : route.page === "new" ? <Editor key="new" prefill={takeShare()} cards={cards} onSaved={saved} onCancel={cancel} onOpen={(id) => go("card/" + id)} />
         : route.page === "edit" && card ? <Editor key={card.id} card={card} cards={cards} onSaved={saved} onCancel={cancel} onOpen={(id) => go("card/" + id)} />
         : route.page === "card" && card ? <Detail card={card} cards={cards} reload={reload} />
+        : route.page === "dict" ? <Lookup cards={cards} onPick={(expression, meaning_ko) => { sessionStorage.setItem("vocab-share", JSON.stringify({ expression, meaning_ko })); go("new"); }} />
         : route.page === "review" ? <Review cards={cards} onReviewed={reload} />
         : route.page === "settings" ? <Settings cards={cards} email={session ? session.user.email ?? "" : undefined} reload={reload} />
         : <List cards={cards} />}

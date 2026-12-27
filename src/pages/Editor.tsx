@@ -4,7 +4,7 @@ import type { Mode } from "../../supabase/functions/_shared/analysis";
 import { Pair } from "../components/Pair";
 import { analyze, Card, saveCard, SentenceRow, sentenceOf } from "../lib/data";
 
-export type Prefill = { expression?: string; sentence?: string; source_title?: string; source_url?: string };
+export type Prefill = { expression?: string; sentence?: string; meaning_ko?: string; source_title?: string; source_url?: string };
 
 type Sentence = { en: string; ko: string; en_origin: SentenceRow["en_origin"]; ko_origin: SentenceRow["ko_origin"]; alignment: AlignmentItem[] };
 type Draft = {
@@ -24,7 +24,7 @@ function initial(card?: Card, prefill?: Prefill): Draft {
     };
   }
   return {
-    expression: prefill?.expression ?? "", lemma: "", part_of_speech: "", meaning_ko: "",
+    expression: prefill?.expression ?? "", lemma: "", part_of_speech: "", meaning_ko: prefill?.meaning_ko ?? "",
     source_title: prefill?.source_title ?? "", source_url: prefill?.source_url ?? "", tags: "", warnings: [], mismatch: false,
     context: { en: prefill?.sentence ?? "", ko: "", en_origin: "source", ko_origin: "user", alignment: [] },
     generated: { en: "", ko: "", en_origin: "user", ko_origin: "user", alignment: [] },

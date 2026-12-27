@@ -4,7 +4,7 @@
 React + TypeScript + Vite / Supabase(Auth, Postgres RLS, Realtime, Edge Function) / OpenAI Responses API.
 
 
-로그인하지 않으면 카드는 해당 기기에만 저장됩니다(AI 분석·동기화 제외). 설정에서 로그인하면 서버 동기화를 사용합니다.
+로그인하지 않으면 카드는 해당 기기에만 저장됩니다(AI 분석·동기화 제외). `한→영` 화면은 내장 사전(public/dict, kengdic MPL 2.0)과 항공정비 용어(src/lib/aviation.json)를 사용하며 API를 호출하지 않습니다. 설정에서 로그인하면 서버 동기화를 사용합니다.
 
 ## 로컬 실행
 
