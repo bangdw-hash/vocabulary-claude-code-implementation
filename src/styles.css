@@ -36,3 +36,6 @@ button.link { border:0; background:none; color:var(--brand); text-decoration:und
 .seg.on { background:var(--mark); box-shadow:0 0 0 1px #e0b800; }
 .seg.target.on { box-shadow:0 0 0 2px var(--brand); }
 .flash { text-align:center; min-height:140px; }
+.words { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 12px; }
+.words button { padding:6px 10px; }
+.words button[aria-pressed="true"] { background:var(--brand); color:#fff; }

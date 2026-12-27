@@ -18,9 +18,9 @@ function captureShare() {
   let expression = q.get("expression") ?? "";
   if (!title && !text && !url && !expression) return;
   url ||= text.match(/https?:\/\/\S+/)?.[0] ?? "";
-  let sentence = text.replace(url, "").trim().slice(0, 600);
+  let sentence = text.replace(url, "").trim().replace(/^["“]([\s\S]*)["”]$/, "$1").slice(0, 600); // Chrome 은 선택한 글을 따옴표로 감싸 보낸다
   // 단어나 짧은 구만 공유한 경우에는 문장이 아니라 대상 표현으로 넣는다.
-  if (!expression && sentence.split(/\s+/).length <= 4 && !/[.!?]["'”’)]*$/.test(sentence)) [expression, sentence] = [sentence.replace(/^["“]|["”]$/g, ""), ""];
+  if (!expression && sentence.split(/\s+/).length <= 4 && !/[.!?]["'”’)]*$/.test(sentence)) [expression, sentence] = [sentence, ""];
   const prefill: Prefill = { expression: expression.slice(0, 120), sentence, source_title: title.slice(0, 300), source_url: url.slice(0, 2000) };
   sessionStorage.setItem("vocab-share", JSON.stringify(prefill));
   history.replaceState(null, "", location.pathname + "#/new");

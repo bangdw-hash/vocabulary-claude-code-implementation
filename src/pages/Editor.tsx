@@ -31,6 +31,28 @@ function initial(card?: Card, prefill?: Prefill): Draft {
   };
 }
 
+/** 문장의 단어를 눌러 대상 표현을 고른다. 고른 단어의 바로 옆 단어를 누르면 구로 늘어난다. */
+function WordPicker({ sentence, value, onPick }: { sentence: string; value: string; onPick: (v: string) => void }) {
+  const [range, setRange] = useState<[number, number] | null>(null);
+  const words = [...sentence.matchAll(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g)];
+  if (!words.length) return null;
+  const text = ([a, b]: [number, number]) => sentence.slice(words[a].index, words[b].index + words[b][0].length);
+  const current = range && words[range[1]] && text(range) === value ? range : null;
+  function tap(i: number) {
+    const next: [number, number] = current && i === current[1] + 1 ? [current[0], i] : current && i === current[0] - 1 ? [i, current[1]] : [i, i];
+    setRange(next);
+    onPick(text(next));
+  }
+  return (
+    <div>
+      <small className="muted">문장에서 단어를 눌러 고르십시오. 옆 단어를 이어 누르면 구가 됩니다.</small>
+      <div className="words" lang="en">
+        {words.map((w, i) => <button type="button" key={w.index} aria-pressed={!!current && i >= current[0] && i <= current[1]} onClick={() => tap(i)}>{w[0]}</button>)}
+      </div>
+    </div>
+  );
+}
+
 export function Editor({ card, prefill, cards, onSaved, onCancel, onOpen }: {
   card?: Card; prefill?: Prefill; cards: Card[];
   onSaved: (id: string) => void; onCancel: () => void; onOpen: (id: string) => void;
@@ -134,6 +156,7 @@ export function Editor({ card, prefill, cards, onSaved, onCancel, onOpen }: {
       <h2>{card ? "카드 수정" : "새 카드"}</h2>
       {input("대상 단어·구문 *", "expression", 120)}
       {area("현장 문장 전체 *", c.en, (v) => setText("context", "en", v), 3)}
+      {!card && <WordPicker sentence={c.en} value={d.expression} onPick={(v) => set({ expression: v })} />}
       <details>
         <summary>출처·태그 (선택)</summary>
         {input("기사·자료 제목", "source_title", 300)}
