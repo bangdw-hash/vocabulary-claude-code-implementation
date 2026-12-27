@@ -7,6 +7,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+
       registerType: "autoUpdate",
       includeAssets: ["icons/*.png"],
       manifest: {
@@ -27,7 +28,7 @@ export default defineConfig({
         share_target: { action: "./", method: "GET", params: { title: "title", text: "text", url: "url" } },
       },
       // 앱 화면 파일만 캐시한다. 학습 데이터(API 응답)는 캐시하지 않는다.
-      workbox: { globPatterns: ["**/*.{js,css,html,png,webmanifest}"], ignoreURLParametersMatching: [/^title$/, /^text$/, /^url$/] },
+      workbox: { navigateFallbackDenylist: [/\.zip$/], globPatterns: ["**/*.{js,css,html,png,webmanifest}"], ignoreURLParametersMatching: [/^title$/, /^text$/, /^url$/, /^expression$/] },
     }),
   ],
 });

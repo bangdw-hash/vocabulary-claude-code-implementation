@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "문맥 단어장에 저장",
+  "version": "1.0.0",
+  "description": "선택한 단어와 그 문장을 문맥 단어장으로 보냅니다.",
+  "permissions": ["contextMenus", "activeTab", "scripting"],
+  "background": { "service_worker": "background.js" }
+}

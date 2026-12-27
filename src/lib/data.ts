@@ -1,12 +1,15 @@
 import { createClient, FunctionsHttpError } from "@supabase/supabase-js";
 import type { AlignmentItem } from "../../supabase/functions/_shared/alignment";
 import type { Analysis, AnalyzeRequest } from "../../supabase/functions/_shared/analysis";
+import { localDelete, localList, localReview, localSave } from "./local";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 export const configured = Boolean(url && key);
 // 브라우저에는 공개 키만 사용한다.
 export const supabase = createClient(url || "http://localhost:54321", key || "not-configured");
+
+const signedIn = async () => Boolean((await supabase.auth.getSession()).data.session);
 
 export type Kind = "context" | "generated";
 export type SentenceRow = {
@@ -38,6 +41,7 @@ export type Card = {
 export const sentenceOf = (card: Card, kind: Kind) => card.sentences.find((s) => s.kind === kind)!;
 
 export async function listCards(): Promise<Card[]> {
+  if (!(await signedIn())) return localList();
   const all: Card[] = [];
   // PostgREST 기본 상한(1000건)을 넘어도 모두 읽는다.
   for (let from = 0; ; from += 500) {
@@ -59,22 +63,26 @@ export type CardInput = Pick<Card, "expression" | "lemma" | "part_of_speech" | "
 };
 
 export async function saveCard(card: CardInput, sentences: SentenceRow[]): Promise<string> {
+  if (!(await signedIn())) return localSave(card, sentences);
   const { data, error } = await supabase.rpc("vocab_save_card", { p_card: card, p_sentences: sentences });
   if (error) throw new Error(error.message.replace(/^vocab: /, ""));
   return data as string;
 }
 
 export async function deleteCard(id: string) {
+  if (!(await signedIn())) return localDelete(id);
   const { error } = await supabase.from("vocab_cards").delete().eq("id", id);
   if (error) throw new Error(error.message);
 }
 
 export async function reviewCard(id: string, result: "remembered" | "again") {
+  if (!(await signedIn())) return localReview(id, result);
   const { error } = await supabase.rpc("vocab_review_card", { p_card: id, p_result: result });
   if (error) throw new Error(error.message.replace(/^vocab: /, ""));
 }
 
 export async function analyze(req: AnalyzeRequest): Promise<Analysis> {
+  if (!(await signedIn())) throw new Error("AI 분석은 아직 사용할 수 없습니다. 뜻·문장·해석을 직접 입력해 주십시오.");
   const { data, error } = await supabase.functions.invoke("analyze", { body: req });
   if (!error) return data as Analysis;
   if (error instanceof FunctionsHttpError) {

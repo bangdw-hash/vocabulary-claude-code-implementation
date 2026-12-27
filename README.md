@@ -3,6 +3,9 @@
 현장 문장 속 단어·구문을 저장하고, 같은 뜻의 새 문장과 해석을 AI로 만들어 영한 대응 구간을 함께 학습하는 PWA입니다.
 React + TypeScript + Vite / Supabase(Auth, Postgres RLS, Realtime, Edge Function) / OpenAI Responses API.
 
+
+로그인하지 않으면 카드는 해당 기기에만 저장됩니다(AI 분석·동기화 제외). 설정에서 로그인하면 서버 동기화를 사용합니다.
+
 ## 로컬 실행
 
 필요: Node 22, Docker

@@ -4,6 +4,7 @@ import { Install } from "./components/Install";
 import { Pair } from "./components/Pair";
 import { Card, configured, deleteCard, listCards, sentenceOf, supabase } from "./lib/data";
 import { download, toCsv } from "./lib/export";
+import { localImport } from "./lib/local";
 import { Editor, Prefill } from "./pages/Editor";
 import { Review } from "./pages/Review";
 
@@ -13,10 +14,13 @@ function captureShare() {
   const title = q.get("title") ?? "";
   const text = q.get("text") ?? "";
   let url = q.get("url") ?? "";
-  if (!title && !text && !url) return;
+  let expression = q.get("expression") ?? "";
+  if (!title && !text && !url && !expression) return;
   url ||= text.match(/https?:\/\/\S+/)?.[0] ?? "";
-  const sentence = text.replace(url, "").trim().slice(0, 600);
-  const prefill: Prefill = { sentence, source_title: title.slice(0, 300), source_url: url.slice(0, 2000) };
+  let sentence = text.replace(url, "").trim().slice(0, 600);
+  // 단어나 짧은 구만 공유한 경우에는 문장이 아니라 대상 표현으로 넣는다.
+  if (!expression && sentence.split(/\s+/).length <= 4 && !/[.!?]["'”’)]*$/.test(sentence)) [expression, sentence] = [sentence.replace(/^["“]|["”]$/g, ""), ""];
+  const prefill: Prefill = { expression: expression.slice(0, 120), sentence, source_title: title.slice(0, 300), source_url: url.slice(0, 2000) };
   sessionStorage.setItem("vocab-share", JSON.stringify(prefill));
   history.replaceState(null, "", location.pathname + "#/new");
 }
@@ -68,8 +72,9 @@ function Login() {
 
   return (
     <main>
-      <h1>문맥 단어장</h1>
-      <Install />
+      <a href="#/">← 로그인 없이 사용</a>
+      <h1>기기 간 동기화 로그인</h1>
+      <p className="muted">로그인하면 서버에 저장된 카드를 사용합니다. 이 기기에만 저장한 카드는 자동으로 옮겨지지 않습니다.</p>
       <button type="button" className="primary big" onClick={google}>Google로 로그인</button>
       <p className="muted">또는 이메일로 로그인</p>
       <form onSubmit={submit}>
@@ -124,7 +129,7 @@ function Detail({ card, cards, reload }: { card: Card; cards: Card[]; reload: ()
   const [error, setError] = useState("");
   const same = cards.filter((c) => c.id !== card.id && c.lemma.toLowerCase() === card.lemma.toLowerCase());
   async function remove() {
-    if (!confirm(`'${card.expression}' 카드를 삭제하시겠습니까? 모든 기기에서 삭제됩니다.`)) return;
+    if (!confirm(`'${card.expression}' 카드를 삭제하시겠습니까? `)) return;
     try {
       await deleteCard(card.id);
       await reload();
@@ -157,7 +162,18 @@ function Detail({ card, cards, reload }: { card: Card; cards: Card[]; reload: ()
   );
 }
 
-function Settings({ cards, email }: { cards: Card[]; email: string }) {
+function Settings({ cards, email, reload }: { cards: Card[]; email?: string; reload: () => Promise<void> }) {
+  const [message, setMessage] = useState("");
+  async function restore(file?: File) {
+    if (!file) return;
+    try {
+      const count = localImport(await file.text());
+      await reload();
+      setMessage(`${count}건을 불러왔습니다.`);
+    } catch (e) {
+      setMessage("불러오지 못했습니다: " + (e as Error).message);
+    }
+  }
   const stamp = new Date().toISOString().slice(0, 10);
   return (
     <section>
@@ -168,14 +184,34 @@ function Settings({ cards, email }: { cards: Card[]; email: string }) {
         <li>iPhone·iPad(Safari): 공유 버튼에서 '홈 화면에 추가'를 누릅니다. iOS는 공유 메뉴로 받기를 지원하지 않으므로 복사하여 붙여 넣습니다.</li>
       </ul>
       <p className="muted">이 앱은 인터넷 연결이 필요합니다. 오프라인 저장은 지원하지 않습니다.</p>
+      <h2>PC 오른쪽 클릭 저장 (Chrome·Edge)</h2>
+      <p><a href="./extension.zip" download>확장 프로그램 내려받기</a></p>
+      <ol>
+        <li>압축을 풉니다.</li>
+        <li>주소창에 chrome://extensions 를 입력하고 '개발자 모드'를 켭니다.</li>
+        <li>'압축해제된 확장 프로그램을 로드합니다'에서 압축을 푼 폴더를 선택합니다.</li>
+      </ol>
+      <p className="muted">단어를 선택하고 오른쪽 클릭하여 '문맥 단어장에 저장'을 누르면 단어와 문장이 입력됩니다.</p>
       <h2>데이터 내보내기</h2>
       <div className="row">
         <button onClick={() => download(`vocabulary-${stamp}.json`, JSON.stringify(cards, null, 2), "application/json")}>JSON</button>
         <button onClick={() => download(`vocabulary-${stamp}.csv`, toCsv(cards), "text/csv;charset=utf-8")}>CSV(엑셀)</button>
       </div>
-      <h2>계정</h2>
-      <p>{email}</p>
-      <button onClick={() => supabase.auth.signOut({ scope: "local" })}>이 기기에서 로그아웃</button>
+      {email === undefined ? (
+        <>
+          <p className="muted">카드는 이 기기에만 저장됩니다. 앱 데이터를 지우거나 기기를 바꾸면 사라지므로 가끔 JSON으로 내보내 두십시오.</p>
+          <label>백업 불러오기(JSON)<input type="file" accept=".json,application/json" onChange={(e) => restore(e.target.files?.[0])} /></label>
+          {message && <div className="notice">{message}</div>}
+          <h2>기기 간 동기화 (선택)</h2>
+          <button onClick={() => go("login")}>로그인</button>
+        </>
+      ) : (
+        <>
+          <h2>계정</h2>
+          <p>{email}</p>
+          <button onClick={() => supabase.auth.signOut({ scope: "local" })}>이 기기에서 로그아웃</button>
+        </>
+      )}
     </section>
   );
 }
@@ -204,9 +240,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (session === undefined) return;
     setCards(null);
-    if (!userId) return;
     void reload();
+    if (!userId) {
+      void navigator.storage?.persist?.(); // 저장 공간이 부족해도 브라우저가 지우지 않도록 요청
+      return;
+    }
     // 다른 기기의 변경: 실시간 알림 + 화면 복귀 + 온라인 복귀
     let timer = 0;
     const later = () => { clearTimeout(timer); timer = window.setTimeout(reload, 400); };
@@ -223,13 +263,13 @@ export default function App() {
       document.removeEventListener("visibilitychange", visible);
       removeEventListener("online", later);
     };
-  }, [userId, reload]);
+  }, [userId, reload, session === undefined]);
 
   if (!configured) {
     return <main><h1>설정 필요</h1><p>.env 파일에 VITE_SUPABASE_URL과 VITE_SUPABASE_PUBLISHABLE_KEY를 입력한 뒤 다시 빌드해 주십시오. 절차는 README에 있습니다.</p></main>;
   }
   if (session === undefined) return <main>불러오는 중…</main>;
-  if (!session) return <Login />;
+  if (!session && route.page === "login") return <Login />;
 
   const card = cards?.find((c) => c.id === route.id);
   const saved = async (id: string) => {
@@ -254,7 +294,7 @@ export default function App() {
         : route.page === "edit" && card ? <Editor key={card.id} card={card} cards={cards} onSaved={saved} onCancel={cancel} onOpen={(id) => go("card/" + id)} />
         : route.page === "card" && card ? <Detail card={card} cards={cards} reload={reload} />
         : route.page === "review" ? <Review cards={cards} onReviewed={reload} />
-        : route.page === "settings" ? <Settings cards={cards} email={session.user.email ?? ""} />
+        : route.page === "settings" ? <Settings cards={cards} email={session ? session.user.email ?? "" : undefined} reload={reload} />
         : <List cards={cards} />}
     </main>
   );
