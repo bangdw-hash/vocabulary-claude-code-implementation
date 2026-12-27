@@ -11,7 +11,7 @@ React + TypeScript + Vite / Supabase(Auth, Postgres RLS, Realtime, Edge Function
 npm install
 npx supabase start                 # 마이그레이션 자동 적용
 cp .env.example .env.local         # `npx supabase status`의 API URL, publishable key 입력
-cp supabase/functions/.env.example supabase/functions/.env   # OPENAI_API_KEY 입력(선택)
+cp supabase/functions/.env.example supabase/functions/.env   # VOCAB_OPENAI_API_KEY 입력(선택)
 npx supabase functions serve --env-file supabase/functions/.env
 npm run dev
 ```
@@ -25,7 +25,7 @@ npx supabase migration list        # 원격 이력 확인
 npx supabase db push --dry-run     # 적용 대상 확인
 npx supabase db push
 npx supabase functions deploy analyze
-npx supabase secrets set OPENAI_API_KEY=... ALLOWED_EMAILS=본인이메일
+npx supabase secrets set VOCAB_OPENAI_API_KEY=... VOCAB_ALLOWED_EMAILS=본인이메일
 ```
 
 - **다른 서비스가 쓰는 프로젝트**에는 `db push`를 쓰지 마십시오(마이그레이션 이력이 어긋납니다). SQL Editor에서 마이그레이션 파일을 실행하십시오. 객체 이름은 모두 `vocab_`로 시작합니다. 계정(auth.users)은 그 서비스와 공유됩니다.
@@ -38,10 +38,10 @@ npx supabase secrets set OPENAI_API_KEY=... ALLOWED_EMAILS=본인이메일
 | 위치 | 이름 | 설명 |
 |---|---|---|
 | 브라우저(.env.local) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | 공개 가능한 값 |
-| Edge Function 비밀값 | `OPENAI_API_KEY` | 필수(AI 분석) |
-| 〃 | `OPENAI_MODEL` | 기본 `gpt-6-luna` |
-| 〃 | `ALLOWED_EMAILS` | AI 사용 허용 계정(쉼표 구분, 비우면 로그인 사용자 전체) |
-| 〃 | `ALLOWED_ORIGIN` | CORS 허용 주소(기본 `*`) |
+| Edge Function 비밀값 | `VOCAB_OPENAI_API_KEY` | 필수(AI 분석) |
+| 〃 | `VOCAB_OPENAI_MODEL` | 기본 `gpt-6-luna` |
+| 〃 | `VOCAB_ALLOWED_EMAILS` | 필수. AI 사용 허용 계정(쉼표 구분, 비우면 전체 차단) |
+| 〃 | `VOCAB_ALLOWED_ORIGIN` | CORS 허용 주소(기본 `*`) |
 
 AI 키가 없으면 분석 버튼이 설정 안내 오류를 표시하며, 가짜 결과를 만들지 않습니다. 직접 입력 저장은 가능합니다.
 
@@ -74,7 +74,7 @@ GitHub Pages는 `.github/workflows/deploy-pages.yml`(수동 실행)을 사용합
 npm test                                  # 정렬·AI 응답 검증 단위 테스트
 npm run build
 # 통합·종단: 로컬 Supabase + 모의 AI + functions serve
-printf 'OPENAI_API_KEY=test\nOPENAI_BASE_URL=http://host.docker.internal:8787/v1\n' > supabase/functions/.env
+printf 'VOCAB_ALLOWED_EMAILS=*\nVOCAB_OPENAI_API_KEY=test\nVOCAB_OPENAI_BASE_URL=http://host.docker.internal:8787/v1\n' > supabase/functions/.env
 node tests/mock/openai.mjs &
 npx supabase functions serve --env-file supabase/functions/.env &
 npm run test:integration                  # RLS, 저장·수정·삭제, 실시간, 함수, 사용량 제한

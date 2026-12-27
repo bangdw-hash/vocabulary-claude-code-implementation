@@ -3,7 +3,7 @@ import {
 } from "../_shared/analysis.ts";
 
 const cors = {
-  "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") || "*",
+  "Access-Control-Allow-Origin": Deno.env.get("VOCAB_ALLOWED_ORIGIN") || "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -12,12 +12,12 @@ const reply = (status: number, body: unknown) =>
 const fail = (status: number, code: string, message: string) => reply(status, { error: { code, message } });
 
 async function callModel(input: string) {
-  const base = Deno.env.get("OPENAI_BASE_URL") || "https://api.openai.com/v1";
+  const base = Deno.env.get("VOCAB_OPENAI_BASE_URL") || "https://api.openai.com/v1";
   const res = await fetch(`${base}/responses`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${Deno.env.get("VOCAB_OPENAI_API_KEY")}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: Deno.env.get("OPENAI_MODEL") || "gpt-6-luna",
+      model: Deno.env.get("VOCAB_OPENAI_MODEL") || "gpt-6-luna",
       instructions: INSTRUCTIONS,
       input,
       store: false,
@@ -66,8 +66,13 @@ Deno.serve(async (request) => {
   const user = who.ok ? await who.json() : null;
   if (!user?.id) return fail(401, "UNAUTHORIZED", "로그인이 필요합니다.");
 
-  const allowed = (Deno.env.get("ALLOWED_EMAILS") ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-  if (allowed.length && !allowed.includes((user.email ?? "").toLowerCase())) {
+  // 계정을 다른 서비스와 공유할 수 있으므로, 허용 목록이 없으면 AI 호출을 막는다.
+  const allowed = (Deno.env.get("VOCAB_ALLOWED_EMAILS") ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  if (!allowed.length) {
+    return fail(503, "AI_NOT_CONFIGURED",
+      "AI가 설정되지 않았습니다. Supabase Edge Function 비밀값 VOCAB_ALLOWED_EMAILS를 등록해 주십시오. 등록 전에는 직접 입력하여 저장할 수 있습니다.");
+  }
+  if (!allowed.includes("*") && !allowed.includes((user.email ?? "").toLowerCase())) {
     return fail(403, "NOT_ALLOWED", "AI 분석이 허용되지 않은 계정입니다.");
   }
 
@@ -82,9 +87,9 @@ Deno.serve(async (request) => {
   const req = checkRequest(body);
   if (typeof req === "string") return fail(400, "INVALID", req);
 
-  if (!Deno.env.get("OPENAI_API_KEY")) {
+  if (!Deno.env.get("VOCAB_OPENAI_API_KEY")) {
     return fail(503, "AI_NOT_CONFIGURED",
-      "AI가 설정되지 않았습니다. Supabase Edge Function 비밀값 OPENAI_API_KEY를 등록해 주십시오. 등록 전에는 직접 입력하여 저장할 수 있습니다.");
+      "AI가 설정되지 않았습니다. Supabase Edge Function 비밀값 VOCAB_OPENAI_API_KEY를 등록해 주십시오. 등록 전에는 직접 입력하여 저장할 수 있습니다.");
   }
 
   const quota = await asUser("/rest/v1/rpc/vocab_consume_ai_quota", { method: "POST", body: "{}" });
