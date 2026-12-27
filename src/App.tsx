@@ -2,9 +2,9 @@ import type { Session } from "@supabase/supabase-js";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Install } from "./components/Install";
 import { Pair } from "./components/Pair";
-import { Card, configured, deleteCard, listCards, sentenceOf, supabase } from "./lib/data";
+import { Card, configured, deleteCard, listCards, saveCard, sentenceOf, supabase } from "./lib/data";
 import { download, toCsv } from "./lib/export";
-import { localImport } from "./lib/local";
+import { localDelete, localImport, localList } from "./lib/local";
 import { Editor, Prefill } from "./pages/Editor";
 import { Lookup } from "./pages/Lookup";
 import { Review } from "./pages/Review";
@@ -62,13 +62,9 @@ function Login() {
       setSignup(false);
       ({ data, error } = await supabase.auth.signInWithPassword({ email, password }));
     }
-    if (error) setMessage(error.message === "Invalid login credentials" ? "이메일 또는 비밀번호가 맞지 않습니다. Google 계정이면 'Google로 로그인'을 눌러 주십시오." : error.message);
-    else if (signup && !data.session) setMessage("확인 메일을 보냈습니다. 메일의 링크를 누른 뒤 로그인해 주십시오.");
-  }
-
-  async function google() {
-    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
-    if (error) setMessage(error.message);
+    if (error) setMessage(error.message === "Invalid login credentials" ? "이메일 또는 비밀번호가 맞지 않습니다."
+      : error.message === "Email not confirmed" ? "메일함에서 확인 링크를 먼저 눌러 주십시오." : error.message);
+    else if (signup && !data.session) setMessage("확인 메일을 보냈습니다. 메일의 링크를 누른 뒤(오류 화면이 보여도 인증은 됩니다) 이 앱으로 돌아와 로그인해 주십시오.");
   }
 
   return (
@@ -76,8 +72,6 @@ function Login() {
       <a href="#/">← 로그인 없이 사용</a>
       <h1>기기 간 동기화 로그인</h1>
       <p className="muted">로그인하면 서버에 저장된 카드를 사용합니다. 이 기기에만 저장한 카드는 자동으로 옮겨지지 않습니다.</p>
-      <button type="button" className="primary big" onClick={google}>Google로 로그인</button>
-      <p className="muted">또는 이메일로 로그인</p>
       <form onSubmit={submit}>
         <label>이메일<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>비밀번호<input type="password" autoComplete={signup ? "new-password" : "current-password"} minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
@@ -217,6 +211,35 @@ function Settings({ cards, email, reload }: { cards: Card[]; email?: string; rel
   );
 }
 
+/** 로그인 전에 이 기기에 저장한 카드를 계정으로 옮긴다. 복습 단계는 처음부터 시작한다. */
+function MoveLocal({ reload }: { reload: () => Promise<void> }) {
+  const [count, setCount] = useState(() => localList().length);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  if (!count) return null;
+  async function move() {
+    setBusy(true);
+    setError("");
+    try {
+      for (const { id, sentences, box: _b, due_at: _d, last_reviewed_at: _l, created_at: _c, updated_at: _u, ...card } of localList()) {
+        await saveCard(card, sentences);
+        localDelete(id); // 올라간 것만 지워 중간에 실패해도 중복되지 않게 한다.
+      }
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setCount(localList().length);
+    setBusy(false);
+    await reload();
+  }
+  return (
+    <div className="notice">
+      이 기기에만 저장된 카드가 {count}건 있습니다. <button disabled={busy} onClick={move}>{busy ? "옮기는 중…" : "계정으로 옮기기"}</button>
+      {error && <p>옮기지 못했습니다: {error}</p>}
+    </div>
+  );
+}
+
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [cards, setCards] = useState<Card[] | null>(null);
@@ -271,6 +294,7 @@ export default function App() {
   }
   if (session === undefined) return <main>불러오는 중…</main>;
   if (!session && route.page === "login") return <Login />;
+  if (session && route.page === "login") go("");
 
   const card = cards?.find((c) => c.id === route.id);
   const saved = async (id: string) => {
@@ -290,6 +314,7 @@ export default function App() {
         <a href="#/settings" aria-current={route.page === "settings" ? "page" : undefined}>설정</a>
       </nav>
       {route.page === "" && <Install />}
+      {session && route.page === "" && <MoveLocal reload={reload} />}
       {error && <div className="notice error">{error} <button onClick={reload}>다시 시도</button></div>}
       {!cards ? <p>불러오는 중…</p>
         : route.page === "new" ? <Editor key="new" prefill={takeShare()} cards={cards} onSaved={saved} onCancel={cancel} onOpen={(id) => go("card/" + id)} />
